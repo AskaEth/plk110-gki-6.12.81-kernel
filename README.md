@@ -156,7 +156,7 @@ fastboot flash boot boot.img
 注意：
 
 - 如果 `init_boot` 中曾注入过外部 KernelSU LKM 补丁，而本内核已内置 KernelSU Next，可能存在冲突；出现异常时可恢复未打补丁的原版 `init_boot`。
-- KernelSU Next 管理器需使用与内核 UAPI 7 匹配的 dev 构建（`KernelSU_Next_v3.4.2-413-g32cfed95_33768-release.apk`，见本仓库 Release）；官方 v3.4.2 稳定版管理器 UAPI 为 5，会提示管理器版本过低且无法安装模块。
+- KernelSU Next 管理器需使用与内核 UAPI 7 匹配的 dev 构建（dev 32cfed953a，版本号 33768；从上游 KernelSU Next CI 或源码自行构建，本仓库不分发管理器 APK）；官方 v3.4.2 稳定版管理器 UAPI 为 5，会提示管理器版本过低且无法安装模块。
 - 刷机前确认 bootloader 解锁状态并保留完整备份。
 - 本仓库测试结果：新 `Image` 刷入 `boot_b` 后可正常启动，`/proc/modules` 无外部 `kernelsu` 模块，vendor 模块正常加载。
 
