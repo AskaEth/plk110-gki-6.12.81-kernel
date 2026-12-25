@@ -125,7 +125,7 @@ source "drivers/kernelsu/Kconfig"
 
 `arch/arm64/configs/gki_defconfig` 增加 `CONFIG_KSU=y`（依赖 `CONFIG_KPROBES=y`、`CONFIG_EXT4_FS=y`，GKI 已满足）。
 
-KernelSU Next v3.4.2 的版本号计算为 `33355`（tag `v3.4.2`），管理器使用 v3.4.2。
+当前仓库使用 KernelSU Next dev `32cfed953a`（`v3.4.2-413-g32cfed95`，3768 个提交），版本号为 `30000 + 3768 = 33768`，tag `v3.4.2`，UAPI `7`。由于仓库内 `KernelSU-Next/` 不包含嵌套 `.git`，已在 `KernelSU-Next/kernel/Kbuild` 中固定 `KSU_VERSION_FALLBACK := 33768` 与 `KSU_VERSION_TAG_FALLBACK := v3.4.2`，避免回落到 `1`。管理器必须使用同版本 dev 构建（`KernelSU_Next_v3.4.2-413-g32cfed95_33768-release.apk`，UAPI 7）；官方 v3.4.2 稳定版管理器 UAPI 为 5，会报管理器版本过低且 `ksud` 拒绝安装模块。
 
 ### 3.4 精确对齐内核版本串（重要）
 
@@ -423,7 +423,7 @@ fastboot flash boot boot.img
 
 - Droidspaces 内核配置：IPC/PID namespace、SYSVIPC、POSIX_MQUEUE、DEVTMPFS、USER_NS、MACVLAN、IPv6 NAT、ipset、tmpfs ACL/xattr、netfilter/Ufw/Fail2ban 相关扩展
 - NTsync 完整驱动：`/dev/ntsync` 可用
-- KernelSU Next v3.4.2 内置：root 正常，管理器识别正常
+- KernelSU Next dev（版本号 33768，UAPI 7）内置：root 正常，需搭配同版本 dev 管理器
 - SUSFS guard LKM v2.3.0 GKI：`ksud susfs support` 返回 Supported，特性列表如上
 - KVM：`CONFIG_KVM=y` / `VIRTUALIZATION=y` 已编入；实机 `/dev/kvm` 是否生成取决于平台 EL2/pKVM/Gunyah 配置（本机 `/sys/module/kvm` 存在但 `/dev/kvm` 未生成）
 - WireGuard：`CONFIG_WIREGUARD=y` 已内置

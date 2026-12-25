@@ -22,7 +22,7 @@
   - `gki_defconfig` 开启：`SYSVIPC`、`POSIX_MQUEUE`、`IPC_NS`、`PID_NS`、`DEVTMPFS`、`USER_NS`、`NETFILTER_XT_MATCH_ADDRTYPE`、`IP6_NF_NAT`、`IP6_NF_TARGET_MASQUERADE`、`MACVLAN`、`NETFILTER_XT_MATCH_RECENT`、`IP_SET` / `IP_SET_HASH_IP` / `IP_SET_HASH_NET`、`NETFILTER_XT_SET`、`TMPFS_POSIX_ACL`、`TMPFS_XATTR` 等。
   - 原有保留：CFS_BANDWIDTH、CPUSETS / CPUSETS_V1、MEMCG、SWAP、NAMESPACES、UTS_NS、SECCOMP、OVERLAY_FS、LOOP、EXT4、FUSE、TUN、VETH、BRIDGE、WireGuard、KVM/VIRTUALIZATION/VFIO 等。
 - **NTsync**：替换为完整 1272 行驱动（sem/mutex/event），添加 `include/uapi/linux/ntsync.h`，移除 `NTSYNC` 的 `depends on BROKEN`，启用 `CONFIG_NTSYNC=y`。
-- **KernelSU Next v3.4.2（dev 32cfed953a）内置**：`drivers/kernelsu` 接入 `drivers/Makefile` / `drivers/Kconfig`，`CONFIG_KSU=y`，无需外部 `kernelsu.ko`。
+- **KernelSU Next（dev 32cfed953a / v3.4.2-413-g32cfed95，版本号 33768，UAPI 7）内置**：`drivers/kernelsu` 接入 `drivers/Makefile` / `drivers/Kconfig`，`CONFIG_KSU=y`，无需外部 `kernelsu.ko`。
 - **SUSFS**：使用 KernelSU Next 推荐的独立 guard LKM（版本 v2.3.0 GKI），不修改内核核心，对 kABI 影响最小；通过 `ksud insmod` 加载。
 - **其他**：WireGuard 内置，TUN/FUSE/OverlayFS/loop/ext4 可用；`/dev/ntsync` 正常生成。
 
@@ -32,7 +32,7 @@
 - `arch/arm64/configs/gki_defconfig` — 功能配置与固定版本串
 - `drivers/misc/ntsync.c`、`include/uapi/linux/ntsync.h`、`drivers/misc/Kconfig` — 完整 NTsync
 - `drivers/Makefile`、`drivers/Kconfig`、`drivers/kernelsu` → `KernelSU-Next/kernel` — 内置 KernelSU Next
-- `KernelSU-Next/` — KernelSU Next v3.4.2（dev 32cfed953a）源码
+- `KernelSU-Next/` — KernelSU Next dev 32cfed953a 源码（版本号 33768，tag v3.4.2）
 - `DROIDSPACES_KSU_SUSFS_ADAPTATION.md` — 完整适配流程、工具链、kABI 验证与排错记录
 
 ## 构建
@@ -156,6 +156,7 @@ fastboot flash boot boot.img
 注意：
 
 - 如果 `init_boot` 中曾注入过外部 KernelSU LKM 补丁，而本内核已内置 KernelSU Next，可能存在冲突；出现异常时可恢复未打补丁的原版 `init_boot`。
+- KernelSU Next 管理器需使用与内核 UAPI 7 匹配的 dev 构建（`KernelSU_Next_v3.4.2-413-g32cfed95_33768-release.apk`，见本仓库 Release）；官方 v3.4.2 稳定版管理器 UAPI 为 5，会提示管理器版本过低且无法安装模块。
 - 刷机前确认 bootloader 解锁状态并保留完整备份。
 - 本仓库测试结果：新 `Image` 刷入 `boot_b` 后可正常启动，`/proc/modules` 无外部 `kernelsu` 模块，vendor 模块正常加载。
 
