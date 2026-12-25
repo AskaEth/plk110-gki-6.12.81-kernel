@@ -9,11 +9,11 @@
 | 项目 | 值 |
 |---|---|
 | 设备 | OnePlus 15（PLK110 / SM8850 / canoe） |
-| ROM | crDroid 13.1（Android 17） |
-| 内核基线 | AOSP `kernel/common` 标签 `android16-6.12-2026-06_r46` |
-| 基线提交 | `f4c1a270b7b0f9ecd80ce9585d2e12ab77fa2b52` |
+| ROM | crDroid 13.2（Android 17） |
+| 内核基线 | AOSP `kernel/common`（`android16-6.12-2026-06`，2026-12 安全更新快照） |
+| 基线提交 | `04fc93f4380de0a5e13ba3c94ba2ba927422d57a` |
 | 架构 | arm64，4K page size，GKI KMI `android16-6.12` |
-| 目标版本串 | `6.12.81-android16-6-gf4c1a270b7b0-4k` |
+| 目标版本串 | `6.12.81-android16-6-g04fc93f4380d-4k` |
 
 ## 已实现功能
 
@@ -22,7 +22,7 @@
   - `gki_defconfig` 开启：`SYSVIPC`、`POSIX_MQUEUE`、`IPC_NS`、`PID_NS`、`DEVTMPFS`、`USER_NS`、`NETFILTER_XT_MATCH_ADDRTYPE`、`IP6_NF_NAT`、`IP6_NF_TARGET_MASQUERADE`、`MACVLAN`、`NETFILTER_XT_MATCH_RECENT`、`IP_SET` / `IP_SET_HASH_IP` / `IP_SET_HASH_NET`、`NETFILTER_XT_SET`、`TMPFS_POSIX_ACL`、`TMPFS_XATTR` 等。
   - 原有保留：CFS_BANDWIDTH、CPUSETS / CPUSETS_V1、MEMCG、SWAP、NAMESPACES、UTS_NS、SECCOMP、OVERLAY_FS、LOOP、EXT4、FUSE、TUN、VETH、BRIDGE、WireGuard、KVM/VIRTUALIZATION/VFIO 等。
 - **NTsync**：替换为完整 1272 行驱动（sem/mutex/event），添加 `include/uapi/linux/ntsync.h`，移除 `NTSYNC` 的 `depends on BROKEN`，启用 `CONFIG_NTSYNC=y`。
-- **KernelSU Next v3.4.2 内置**：`drivers/kernelsu` 接入 `drivers/Makefile` / `drivers/Kconfig`，`CONFIG_KSU=y`，无需外部 `kernelsu.ko`。
+- **KernelSU Next v3.4.2（dev 32cfed953a）内置**：`drivers/kernelsu` 接入 `drivers/Makefile` / `drivers/Kconfig`，`CONFIG_KSU=y`，无需外部 `kernelsu.ko`。
 - **SUSFS**：使用 KernelSU Next 推荐的独立 guard LKM（版本 v2.3.0 GKI），不修改内核核心，对 kABI 影响最小；通过 `ksud insmod` 加载。
 - **其他**：WireGuard 内置，TUN/FUSE/OverlayFS/loop/ext4 可用；`/dev/ntsync` 正常生成。
 
@@ -32,7 +32,7 @@
 - `arch/arm64/configs/gki_defconfig` — 功能配置与固定版本串
 - `drivers/misc/ntsync.c`、`include/uapi/linux/ntsync.h`、`drivers/misc/Kconfig` — 完整 NTsync
 - `drivers/Makefile`、`drivers/Kconfig`、`drivers/kernelsu` → `KernelSU-Next/kernel` — 内置 KernelSU Next
-- `KernelSU-Next/` — KernelSU Next v3.4.2 源码
+- `KernelSU-Next/` — KernelSU Next v3.4.2（dev 32cfed953a）源码
 - `DROIDSPACES_KSU_SUSFS_ADAPTATION.md` — 完整适配流程、工具链、kABI 验证与排错记录
 
 ## 构建

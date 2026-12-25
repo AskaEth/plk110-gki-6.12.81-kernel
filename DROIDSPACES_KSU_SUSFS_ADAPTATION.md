@@ -1,5 +1,7 @@
 # OnePlus 15 (PLK110) / crDroid 13.1 GKI 6.12 内核适配流程
 
+> **2026-12-25 更新**：已适配 crDroid 13.2 / Android Common Kernel 新基线 `04fc93f4380de0a5e13ba3c94ba2ba927422d57a`，目标版本串为 `6.12.81-android16-6-g04fc93f4380d-4k`；下文保留的 `13.1` / `f4c1a270b` 内容为旧基线记录，流程与工具链仍适用。
+
 本文记录在 **OnePlus 15 (PLK110 / SM8850) + crDroid 13.1 (Android 17)** 上，为 Android Common Kernel 6.12.81 增加 **Droidspaces + NTsync + KernelSU Next + SUSFS** 支持的完整流程、关键配置和验证方法。
 
 - 目标内核版本：`6.12.81-android16-6-gf4c1a270b7b0-4k`

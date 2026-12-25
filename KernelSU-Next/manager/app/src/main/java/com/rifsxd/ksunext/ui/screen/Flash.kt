@@ -34,6 +34,7 @@ import com.ramcosta.composedestinations.annotation.Destination
 import com.ramcosta.composedestinations.annotation.RootGraph
 import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import com.ramcosta.composedestinations.navigation.EmptyDestinationsNavigator
+import com.rifsxd.ksunext.Natives
 import com.rifsxd.ksunext.R
 import com.rifsxd.ksunext.ui.component.ConfirmResult
 import com.rifsxd.ksunext.ui.component.KeyEventBlocker
@@ -70,14 +71,16 @@ fun flashModulesSequentially(
     onStdout: (String) -> Unit,
     onStderr: (String) -> Unit
 ): FlashResult {
+    var needsReboot = false
     for (uri in uris) {
         flashModule(uri, onStdout, onStderr).apply {
+            needsReboot = needsReboot || showReboot
             if (code != 0) {
-                return FlashResult(code, err, showReboot)
+                return FlashResult(code, err, needsReboot)
             }
         }
     }
-    return FlashResult(0, "", true)
+    return FlashResult(0, "", needsReboot)
 }
 
 /**
@@ -109,6 +112,7 @@ fun FlashScreen(
 
     val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     val developerOptionsEnabled = prefs.getBoolean("enable_developer_options", false)
+    val softRebootAfterModuleFlash = prefs.getBoolean("soft_reboot_after_module_flash", false)
 
     val activity = context.findActivity()
 
@@ -239,13 +243,13 @@ fun FlashScreen(
             )
         },
         floatingActionButton = {
-            if (flashIt is FlashIt.FlashModules && (flashing == FlashingStatus.SUCCESS)) {
+            if (flashIt is FlashIt.FlashModules && (flashing == FlashingStatus.SUCCESS) && showFloatAction) {
                 // Reboot button for modules flashing
                 ExtendedFloatingActionButton(
                     onClick = {
                         scope.launch {
                             withContext(Dispatchers.IO) {
-                                reboot()
+                                reboot(if (softRebootAfterModuleFlash) "soft-reboot" else "")
                             }
                         }
                     },
@@ -445,8 +449,7 @@ sealed class FlashIt : Parcelable {
         val lkm: LkmSelection,
         val ota: Boolean,
         val allowShell: Boolean = false,
-        val enableAdb: Boolean = false,
-        val blockModules: String = ""
+        val enableAdb: Boolean = false
     ) : FlashIt()
 
     data class FlashModules(val uris: List<Uri>) : FlashIt()
@@ -463,6 +466,16 @@ fun flashIt(
     onStdout: (String) -> Unit,
     onStderr: (String) -> Unit
 ): FlashResult {
+    if (Natives.isLateLoadMode && (
+            flashIt is FlashIt.FlashAnyKernel ||
+                flashIt is FlashIt.FlashUninstall ||
+                flashIt is FlashIt.FlashRestore ||
+                flashIt is FlashIt.FlashBoot && (flashIt.boot == null || flashIt.ota)
+            )
+    ) {
+        return FlashResult(1, "", false)
+    }
+
     return when (flashIt) {
         is FlashIt.FlashBoot -> installBoot(
             flashIt.boot,
@@ -470,7 +483,6 @@ fun flashIt(
             flashIt.ota,
             flashIt.allowShell,
             flashIt.enableAdb,
-            flashIt.blockModules,
             onStdout,
             onStderr
         )
